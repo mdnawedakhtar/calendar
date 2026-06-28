@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroCalendar - Premium Web Calendar</title>
+    
+    <!-- Google Fonts: Outfit for premium modern aesthetics -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Link to custom stylesheets -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation & Tools -->
+        <aside class="app-sidebar">
+            <div class="brand">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </div>
+                <h1>Aero<span>Calendar</span></h1>
+            </div>
+            
+            <button class="btn btn-primary btn-create" id="btn-create-event">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>New Event</span>
+            </button>
+            
+            <!-- Mini Preview Calendar -->
+            <div class="mini-calendar-container">
+                <div class="mini-calendar-header">
+                    <span id="mini-calendar-month-year">June 2026</span>
+                    <div class="mini-calendar-nav">
+                        <button id="mini-prev" aria-label="Previous Month">
+                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                        </button>
+                        <button id="mini-next" aria-label="Next Month">
+                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="mini-calendar-weekdays">
+                    <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+                </div>
+                <div class="mini-calendar-days" id="mini-days-grid">
+                    <!-- Days injected dynamically -->
+                </div>
+            </div>
+            
+            <!-- Category Filters -->
+            <div class="sidebar-section">
+                <h3>Categories</h3>
+                <div class="category-filters">
+                    <label class="filter-item">
+                        <input type="checkbox" id="filter-work" checked data-category="Work">
+                        <span class="custom-checkbox cb-work"></span>
+                        <span class="filter-label">Work</span>
+                    </label>
+                    <label class="filter-item">
+                        <input type="checkbox" id="filter-personal" checked data-category="Personal">
+                        <span class="custom-checkbox cb-personal"></span>
+                        <span class="filter-label">Personal</span>
+                    </label>
+                    <label class="filter-item">
+                        <input type="checkbox" id="filter-health" checked data-category="Health">
+                        <span class="custom-checkbox cb-health"></span>
+                        <span class="filter-label">Health</span>
+                    </label>
+                    <label class="filter-item">
+                        <input type="checkbox" id="filter-education" checked data-category="Education">
+                        <span class="custom-checkbox cb-education"></span>
+                        <span class="filter-label">Education</span>
+                    </label>
+                    <label class="filter-item">
+                        <input type="checkbox" id="filter-other" checked data-category="Other">
+                        <span class="custom-checkbox cb-other"></span>
+                        <span class="filter-label">Other</span>
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Tasks Checklist Sidebar Widget -->
+            <div class="sidebar-section task-checklist-widget">
+                <div class="section-header">
+                    <h3>Tasks Checklist</h3>
+                    <span id="task-completion-count">0/0</span>
+                </div>
+                <form id="quick-task-form">
+                    <input type="text" id="quick-task-input" placeholder="Add a quick task..." required>
+                    <button type="submit" aria-label="Add Task">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </button>
+                </form>
+                <div class="task-list-wrapper">
+                    <ul class="task-list" id="task-list-container">
+                        <!-- Tasks injected dynamically -->
+                    </ul>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Panel Content -->
+        <main class="app-main">
+            <!-- Header Toolbar -->
+            <header class="app-header">
+                <div class="header-left">
+                    <button class="btn btn-secondary" id="btn-today">Today</button>
+                    <div class="nav-arrows">
+                        <button class="btn-nav" id="btn-prev" aria-label="Previous">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                        </button>
+                        <button class="btn-nav" id="btn-next" aria-label="Next">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </button>
+                    </div>
+                    <h2 class="current-date-title" id="calendar-title">June 2026</h2>
+                </div>
+                
+                <div class="header-right">
+                    <!-- Event Search -->
+                    <div class="search-box">
+                        <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" id="search-events-input" placeholder="Search events...">
+                    </div>
+                    
+                    <!-- View switch tabs -->
+                    <div class="view-tabs">
+                        <button class="tab-item active" data-view="month">Month</button>
+                        <button class="tab-item" data-view="week">Week</button>
+                        <button class="tab-item" data-view="day">Day</button>
+                        <button class="tab-item" data-view="agenda">Agenda</button>
+                    </div>
+                    
+                    <!-- View toggle to dashboard -->
+                    <button class="btn-icon" id="btn-stats-toggle" title="View Statistics">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    </button>
+                    
+                    <!-- Theme Toggle -->
+                    <button class="btn-icon theme-toggle" id="btn-theme-toggle" title="Toggle Theme">
+                        <!-- Dark theme icon (Moon) -->
+                        <svg class="moon-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                        <!-- Light theme icon (Sun) - hidden by default -->
+                        <svg class="sun-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Calendar Workspace -->
+            <div class="calendar-workspace">
+                <!-- Month Grid View -->
+                <div class="calendar-view" id="view-month">
+                    <div class="month-grid-header">
+                        <div>Sunday</div><div>Monday</div><div>Tuesday</div><div>Wednesday</div><div>Thursday</div><div>Friday</div><div>Saturday</div>
+                    </div>
+                    <div class="month-grid-body" id="month-days-grid">
+                        <!-- Injected dynamically -->
+                    </div>
+                </div>
+                
+                <!-- Week Hourly View -->
+                <div class="calendar-view hidden" id="view-week">
+                    <div class="week-grid-header" id="week-header-days">
+                        <!-- Headers (e.g. Mon 23) injected dynamically -->
+                    </div>
+                    <div class="week-grid-body-scroll">
+                        <div class="week-grid-body" id="week-hours-grid">
+                            <!-- Hours and event blocks injected dynamically -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Day Hourly View -->
+                <div class="calendar-view hidden" id="view-day">
+                    <div class="day-grid-header" id="day-header-day">
+                        <!-- Header (e.g. Monday, June 22) -->
+                    </div>
+                    <div class="day-grid-body-scroll">
+                        <div class="day-grid-body" id="day-hours-grid">
+                            <!-- Hours and events injected dynamically -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Agenda / List View -->
+                <div class="calendar-view hidden" id="view-agenda">
+                    <div class="agenda-container" id="agenda-events-list">
+                        <!-- List of events grouped by date injected dynamically -->
+                    </div>
+                </div>
+                
+                <!-- Stats Dashboard View (Frosted display card overlays) -->
+                <div class="calendar-view hidden" id="view-stats">
+                    <div class="stats-dashboard-container">
+                        <h2>Personal Calendar Insights</h2>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <h3>Total Logged Events</h3>
+                                <div class="stat-value" id="stat-total-events">0</div>
+                                <span class="stat-meta">Events in database</span>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Task Completion Rate</h3>
+                                <div class="stat-value" id="stat-task-completion">0%</div>
+                                <div class="stat-bar-container">
+                                    <div class="stat-bar-fill" id="stat-task-completion-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Most Busy Day</h3>
+                                <div class="stat-value" id="stat-busy-day">N/A</div>
+                                <span class="stat-meta" id="stat-busy-day-meta">No events scheduled</span>
+                            </div>
+                        </div>
+                        
+                        <div class="charts-section">
+                            <div class="chart-card">
+                                <h3>Category Distribution</h3>
+                                <div class="chart-wrapper">
+                                    <svg viewBox="0 0 200 200" id="category-donut-chart" class="donut-chart">
+                                        <!-- Donut sectors injected dynamically -->
+                                    </svg>
+                                    <div class="chart-center-label">
+                                        <span id="chart-total-count">0</span>
+                                        <small>Events</small>
+                                    </div>
+                                </div>
+                                <div class="chart-legend" id="category-chart-legend">
+                                    <!-- Legend categories -->
+                                </div>
+                            </div>
+                            
+                            <div class="chart-card">
+                                <h3>Monthly Productivity (Events Per Category)</h3>
+                                <div class="bar-chart-container" id="category-bar-chart">
+                                    <!-- Vertical SVG/HTML bar chart -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Modal: Create & Edit Event Dialog -->
+    <div class="modal-overlay hidden" id="event-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title-label">Create Event</h3>
+                <button class="btn-close-modal" id="btn-close-event-modal" aria-label="Close Modal">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <form id="event-form">
+                <input type="hidden" id="event-id-input">
+                
+                <div class="form-group">
+                    <label for="event-title">Title</label>
+                    <input type="text" id="event-title" placeholder="Event Title" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="event-start-date">Start Date</label>
+                        <input type="date" id="event-start-date" required>
+                    </div>
+                    <div class="form-group" id="end-date-wrapper">
+                        <label for="event-end-date">End Date</label>
+                        <input type="date" id="event-end-date" required>
+                    </div>
+                </div>
+                
+                <div class="form-row" id="time-inputs-wrapper">
+                    <div class="form-group">
+                        <label for="event-start-time">Start Time</label>
+                        <input type="time" id="event-start-time" value="09:00">
+                    </div>
+                    <div class="form-group">
+                        <label for="event-end-time">End Time</label>
+                        <input type="time" id="event-end-time" value="10:00">
+                    </div>
+                </div>
+                
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="event-all-day">
+                        <span class="custom-checkmark"></span>
+                        <span>All Day Event</span>
+                    </label>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="event-category">Category</label>
+                        <select id="event-category">
+                            <option value="Work">Work</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Health">Health</option>
+                            <option value="Education">Education</option>
+                            <option value="Other" selected>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="event-recurrence">Recurrence</label>
+                        <select id="event-recurrence">
+                            <option value="none">Does not repeat</option>
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="event-location">Location</label>
+                    <input type="text" id="event-location" placeholder="e.g., Office, Gym, Zoom Link">
+                </div>
+                
+                <div class="form-group">
+                    <label for="event-description">Description</label>
+                    <textarea id="event-description" rows="3" placeholder="Add details or notes..."></textarea>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger hidden" id="btn-delete-event">Delete</button>
+                    <div class="footer-right-buttons">
+                        <button type="button" class="btn btn-secondary" id="btn-cancel-event">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="btn-save-event">Save</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal: View Event Info Popover -->
+    <div class="modal-overlay hidden" id="event-details-modal">
+        <div class="modal-card detail-card">
+            <div class="modal-header">
+                <span class="category-tag" id="detail-category-badge">Work</span>
+                <div class="detail-actions">
+                    <button class="btn-icon-small" id="btn-edit-detail" title="Edit Event">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                    </button>
+                    <button class="btn-icon-small btn-danger-icon" id="btn-delete-detail" title="Delete Event">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                    </button>
+                    <button class="btn-close-modal" id="btn-close-detail-modal" aria-label="Close Popover">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="detail-body">
+                <h2 id="detail-title">Project Kickoff Meeting</h2>
+                <div class="detail-time-row">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <span id="detail-time-text">Monday, June 22 · 10:00 AM - 11:30 AM</span>
+                </div>
+                <div class="detail-location-row hidden" id="detail-location-container">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    <span id="detail-location-text">Conference Room B</span>
+                </div>
+                <div class="detail-recurrence-row hidden" id="detail-recurrence-container">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                    <span id="detail-recurrence-text">Repeats Weekly</span>
+                </div>
+                <div class="detail-description-section">
+                    <p id="detail-description">Discussion of team roadmap and goals for Q3 deliverables.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application scripts -->
+    <script type="module" src="/static/js/api.js"></script>
+    <script type="module" src="/static/js/tasks.js"></script>
+    <script type="module" src="/static/js/stats.js"></script>
+    <script type="module" src="/static/js/calendar.js"></script>
+    <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
