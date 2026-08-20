@@ -605,13 +605,14 @@ export function renderMiniCalendar(activeDate, events) {
             miniDay.classList.add('active');
         }
 
-        // Check if date has events
-        const hasEvent = events.some(evt => {
-            // Expand to verify if event or instance lands on this day
-            const expanded = getExpandedEvents([evt], dayDate, new Date(year, month, dayNum + 1));
-            return expanded.length > 0;
-        });
+        // Check if date has events or holidays
+        const dayExpanded = getExpandedEvents(events, dayDate, new Date(year, month, dayNum + 1));
+        const hasHoliday = dayExpanded.some(evt => evt.category === 'Holiday');
+        const hasEvent = dayExpanded.some(evt => evt.category !== 'Holiday');
 
+        if (hasHoliday) {
+            miniDay.classList.add('has-holiday');
+        }
         if (hasEvent) {
             miniDay.classList.add('has-event');
         }

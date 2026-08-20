@@ -18,7 +18,7 @@ import {
 
 // Application state
 let currentView = 'month'; // 'month' | 'week' | 'day' | 'agenda' | 'stats'
-let activeCategories = new Set(['Work', 'Personal', 'Health', 'Education', 'Other']);
+let activeCategories = new Set(['Work', 'Personal', 'Health', 'Education', 'Holiday', 'Other']);
 let searchQuery = '';
 let allRawEvents = [];
 let allRawTasks = [];
@@ -61,7 +61,7 @@ const views = {
 /* ==========================================
    INITIALIZATION
    ========================================== */
-document.addEventListener('DOMContentLoaded', async () => {
+async function initializeApp() {
     // 1. Initialize Tasks checklist
     initTasks();
     await loadTasks();
@@ -74,7 +74,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     bindSidebarListeners();
     bindModalListeners();
     bindGlobalCustomEvents();
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeApp, { once: true });
+} else {
+    initializeApp();
+}
 
 /* ==========================================
    DATA HANDLING

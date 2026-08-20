@@ -18,6 +18,7 @@
     --color-health: #10b981;     /* Emerald */
     --color-education: #8b5cf6;  /* Purple */
     --color-other: #64748b;      /* Slate */
+    --color-holiday: #ef4444;    /* Red */
     
     /* Light Theme (Default) */
     --bg-app: linear-gradient(135deg, #e0e7ff 0%, #f1f5f9 50%, #f8fafc 100%);
@@ -299,6 +300,16 @@ body {
     margin-top: 18px;
 }
 
+.mini-day.has-holiday::after {
+    content: '';
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: var(--color-holiday);
+    border-radius: 50%;
+    margin-top: 18px;
+}
+
 /* --- Sidebar Section Panels --- */
 .sidebar-section {
     display: flex;
@@ -350,6 +361,7 @@ body {
 .cb-health { border-color: var(--color-health); }
 .cb-education { border-color: var(--color-education); }
 .cb-other { border-color: var(--color-other); }
+.cb-holiday { border-color: var(--color-holiday); }
 
 .filter-item input:checked + .custom-checkbox {
     background-color: currentColor;
@@ -360,6 +372,7 @@ body {
 .filter-item input:checked + .cb-health { background-color: var(--color-health); border-color: var(--color-health); }
 .filter-item input:checked + .cb-education { background-color: var(--color-education); border-color: var(--color-education); }
 .filter-item input:checked + .cb-other { background-color: var(--color-other); border-color: var(--color-other); }
+.filter-item input:checked + .cb-holiday { background-color: var(--color-holiday); border-color: var(--color-holiday); }
 
 .filter-item input:checked + .custom-checkbox::after {
     content: '✓';
@@ -815,6 +828,24 @@ body {
 .event-badge.category-health { background: rgba(16, 185, 129, 0.15); color: var(--color-health); border-left-color: var(--color-health); }
 .event-badge.category-education { background: rgba(139, 92, 246, 0.15); color: var(--color-education); border-left-color: var(--color-education); }
 .event-badge.category-other { background: rgba(100, 116, 139, 0.15); color: var(--color-other); border-left-color: var(--color-other); }
+.event-badge.category-holiday { background: rgba(239, 68, 68, 0.15); color: var(--color-holiday); border-left-color: var(--color-holiday); }
+
+/* --- Holiday Dot Marker (shows dot instead of name) --- */
+.holiday-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--color-holiday);
+    margin: 2px auto;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+}
+
+.holiday-dot:hover {
+    transform: scale(1.6);
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.3);
+}
 
 /* --- Drag and Drop Dragging styles --- */
 .day-cell.drag-over {
@@ -947,6 +978,7 @@ body {
 .hour-grid-event.category-health { background: rgba(16, 185, 129, 0.2); color: var(--text-primary); border-left-color: var(--color-health); }
 .hour-grid-event.category-education { background: rgba(139, 92, 246, 0.2); color: var(--text-primary); border-left-color: var(--color-education); }
 .hour-grid-event.category-other { background: rgba(100, 116, 139, 0.2); color: var(--text-primary); border-left-color: var(--color-other); }
+.hour-grid-event.category-holiday { background: rgba(239, 68, 68, 0.2); color: var(--text-primary); border-left-color: var(--color-holiday); }
 
 /* --- Day View Styles --- */
 .day-grid-header {
@@ -1065,6 +1097,7 @@ body {
 .dot-health { background-color: var(--color-health); }
 .dot-education { background-color: var(--color-education); }
 .dot-other { background-color: var(--color-other); }
+.dot-holiday { background-color: var(--color-holiday); }
 
 .agenda-no-events {
     text-align: center;
@@ -1474,6 +1507,7 @@ body {
 .category-tag.tag-health { background: rgba(16, 185, 129, 0.15); color: var(--color-health); }
 .category-tag.tag-education { background: rgba(139, 92, 246, 0.15); color: var(--color-education); }
 .category-tag.tag-other { background: rgba(100, 116, 139, 0.15); color: var(--color-other); }
+.category-tag.tag-holiday { background: rgba(239, 68, 68, 0.15); color: var(--color-holiday); }
 
 .detail-actions {
     display: flex;

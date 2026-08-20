@@ -4,6 +4,32 @@
 
 let useLocalStorage = false;
 
+function enableLocalStorage() {
+    useLocalStorage = true;
+    if (!localStorage.getItem('aero_events')) {
+        setLocal('aero_events', adjustMockDatesToCurrent());
+    }
+    if (!localStorage.getItem('aero_tasks')) {
+        setLocal('aero_tasks', MOCK_TASKS);
+    }
+}
+
+async function requestJson(url, options) {
+    try {
+        const response = await fetch(url, options);
+        if (!response.ok) {
+            throw new Error(`API request failed: ${response.status}`);
+        }
+        return await response.json();
+    } catch (error) {
+        if (error instanceof TypeError) {
+            enableLocalStorage();
+            return null;
+        }
+        throw error;
+    }
+}
+
 // Mock initial data if localStorage is empty
 const MOCK_EVENTS = [
     {
@@ -115,7 +141,7 @@ async function checkBackendConnection() {
             console.warn("AeroCalendar API: Flask server not responding correctly. Falling back to local storage.");
         }
     } catch (e) {
-        useLocalStorage = true;
+        enableLocalStorage();
         console.warn("AeroCalendar API: Flask server offline. Falling back to local storage.");
     }
 }
@@ -125,13 +151,7 @@ await checkBackendConnection();
 
 // Initialize local storage if needed
 if (useLocalStorage) {
-    if (!localStorage.getItem('aero_events')) {
-        const adjustedEvents = adjustMockDatesToCurrent();
-        setLocal('aero_events', adjustedEvents);
-    }
-    if (!localStorage.getItem('aero_tasks')) {
-        setLocal('aero_tasks', MOCK_TASKS);
-    }
+    enableLocalStorage();
 }
 
 // API Methods
@@ -141,8 +161,8 @@ export const api = {
         if (useLocalStorage) {
             return getLocal('aero_events', []);
         }
-        const response = await fetch('/api/events');
-        return await response.json();
+        const response = await requestJson('/api/events');
+        return response ?? api.getEvents();
     },
 
     async createEvent(eventData) {
@@ -156,12 +176,12 @@ export const api = {
             setLocal('aero_events', events);
             return newEvent;
         }
-        const response = await fetch('/api/events', {
+        const response = await requestJson('/api/events', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(eventData)
         });
-        return await response.json();
+        return response ?? api.createEvent(eventData);
     },
 
     async updateEvent(eventId, eventData) {
@@ -175,12 +195,12 @@ export const api = {
             }
             throw new Error("Event not found");
         }
-        const response = await fetch(`/api/events/${eventId}`, {
+        const response = await requestJson(`/api/events/${eventId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(eventData)
         });
-        return await response.json();
+        return response ?? api.updateEvent(eventId, eventData);
     },
 
     async deleteEvent(eventId) {
@@ -190,10 +210,10 @@ export const api = {
             setLocal('aero_events', events);
             return { message: 'Event deleted successfully' };
         }
-        const response = await fetch(`/api/events/${eventId}`, {
+        const response = await requestJson(`/api/events/${eventId}`, {
             method: 'DELETE'
         });
-        return await response.json();
+        return response ?? api.deleteEvent(eventId);
     },
 
     // === TASKS CRUD ===
@@ -201,8 +221,8 @@ export const api = {
         if (useLocalStorage) {
             return getLocal('aero_tasks', []);
         }
-        const response = await fetch('/api/tasks');
-        return await response.json();
+        const response = await requestJson('/api/tasks');
+        return response ?? api.getTasks();
     },
 
     async createTask(taskTitle) {
@@ -218,12 +238,12 @@ export const api = {
             setLocal('aero_tasks', tasks);
             return newTask;
         }
-        const response = await fetch('/api/tasks', {
+        const response = await requestJson('/api/tasks', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ title: taskTitle })
         });
-        return await response.json();
+        return response ?? api.createTask(taskTitle);
     },
 
     async updateTask(taskId, taskData) {
@@ -237,12 +257,12 @@ export const api = {
             }
             throw new Error("Task not found");
         }
-        const response = await fetch(`/api/tasks/${taskId}`, {
+        const response = await requestJson(`/api/tasks/${taskId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(taskData)
         });
-        return await response.json();
+        return response ?? api.updateTask(taskId, taskData);
     },
 
     async deleteTask(taskId) {
@@ -252,9 +272,9 @@ export const api = {
             setLocal('aero_tasks', tasks);
             return { message: 'Task deleted successfully' };
         }
-        const response = await fetch(`/api/tasks/${taskId}`, {
+        const response = await requestJson(`/api/tasks/${taskId}`, {
             method: 'DELETE'
         });
-        return await response.json();
+        return response ?? api.deleteTask(taskId);
     }
 };
